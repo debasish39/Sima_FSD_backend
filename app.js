@@ -2,7 +2,6 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
 
 const app = express();
 
@@ -26,34 +25,6 @@ app.use(cors({
 
 // Request body size limit
 app.use(express.json({ limit: "1mb" }));
-
-// Strict admin login rate limiter
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many login attempts. Please try again after 15 minutes.",
-  },
-});
-
-// General API rate limiter
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 200,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many requests. Please try again later.",
-  },
-});
-
-// Apply login limiter before general API limiter
-app.use("/api/admin/login", loginLimiter);
-app.use("/api", apiLimiter);
 
 // API Routes
 app.use("/api/admin", require("./routes/adminRoutes"));
