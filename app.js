@@ -13,7 +13,7 @@ app.use(helmet());
 
 // CORS configuration
 const allowedOrigins = [
-  "https://adminsimanchala.netlify.app",
+  "https://adminsimanchala.netlify.app","http://localhost:5173","http://localhost:5174",
   "https://simanchalapadhi.netlify.app",
 ];
 
