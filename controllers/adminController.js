@@ -7,7 +7,6 @@ exports.loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validate input
     if (
       typeof email !== "string" ||
       typeof password !== "string" ||
@@ -20,7 +19,6 @@ exports.loginAdmin = async (req, res) => {
       });
     }
 
-    // Ensure JWT secret exists
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is missing");
 
@@ -30,11 +28,34 @@ exports.loginAdmin = async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const admin = await Admin.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     });
 
-    if (!admin || !(await bcrypt.compare(password, admin.password))) {
+    console.log("ADMIN LOGIN DEBUG:", {
+      email: normalizedEmail,
+      adminFound: !!admin,
+      database: Admin.db.name,
+      passwordLength: password.length,
+    });
+
+    if (!admin) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      admin.password
+    );
+
+    console.log("PASSWORD MATCH:", passwordMatch);
+
+    if (!passwordMatch) {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password",
@@ -52,6 +73,7 @@ exports.loginAdmin = async (req, res) => {
       token,
       admin: { email: admin.email },
     });
+
   } catch (error) {
     console.error("Admin login error:", error.message);
 
